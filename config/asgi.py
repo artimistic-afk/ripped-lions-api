@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="Ripped Lions API", version="0.1.0")
+from config.settings import settings
+
+app = FastAPI(title=settings.app_name, version="0.1.0")
 
 @app.get("/health")
 def health():

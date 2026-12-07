@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import DeclarativeBase
 
 from config.settings import settings
 
@@ -14,3 +15,6 @@ def database_is_up() -> bool:
         return True
     except OperationalError:
         return False
+
+class Base(DeclarativeBase):
+    """Every app's models inherit from this, so SQLAlchemy knows all the tables."""

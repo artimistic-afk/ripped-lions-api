@@ -3,6 +3,17 @@ from fastapi import APIRouter
 from members import views
 
 router = APIRouter(prefix="/members", tags=["members"])
-router.add_api_route("", views.list_members, methods=["GET"], summary="List all members.", description="List all numbers (empty until the database is connected.)")
 
+router.add_api_route("", views.list_members, methods=["GET"])
 router.add_api_route("", views.create_member, methods=["POST"], status_code=201)
+router.add_api_route(
+    "/{member_id}",
+    views.get_member,
+    methods=["GET"],
+    summary="Get a member by ID.",
+    description="Retrieve details of a specific member by their ID.",
+)
+router.add_api_route("/{member_id}", views.update_member, methods=["PUT"])
+router.add_api_route(
+    "/{member_id}", views.deactivate_member, methods=["DELETE"], status_code=204
+)

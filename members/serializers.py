@@ -23,3 +23,10 @@ class MemberOut(BaseModel):
     phone: str | None
     joined_on: date
     is_active: bool
+
+class MemberUpdate(BaseModel):
+    """What the client may change. Every field is optional: send only what changes."""
+
+    name: str | None = Field(default=None, min_length=2, max_length=100)
+    gender: Literal["Male", "Female"] | None = None
+    phone: str | None = Field(default=None, pattern=r"^03\d{2}-?\d{7}$")

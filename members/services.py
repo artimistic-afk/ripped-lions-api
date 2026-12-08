@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from members.models import Member
-from members.serializers import MemberCreate
+from members.serializers import MemberCreate, MemberUpdate
 
 
 def clean_name(name: str) -> str:
@@ -36,3 +36,27 @@ def create_member(db: Session, data: MemberCreate) -> Member:
     db.commit()
     db.refresh(member)
     return member
+
+def get_member(db: Session, member_id: str) -> Member | None:
+    """Get a member by ID ("M-102", "m102", " m-102 "), or None if not found."""
+    member_id = member_id.strip().upper()
+    if "-" not in member_id:
+        member_id = f"{member_id[0]}-{member_id[1:]}"
+    return db.get(Member, member_id)
+
+def update_member(db: Session, member: Member, data: MemberUpdate) -> Member:
+    """Change only the fields the client sent."""
+    changes = data.model_dump(exclude_unset=True)
+    if "name" in changes:
+        changes["name"] = clean_name(changes["name"])
+    for field, value in changes.items():
+        setattr(member, field, value)
+    db.commit()
+    db.refresh(member)
+    return member
+
+
+def deactivate_member(db: Session, member: Member) -> None:
+    """Mark a member as inactive. The row and its history are kept."""
+    member.is_active = False
+    db.commit()

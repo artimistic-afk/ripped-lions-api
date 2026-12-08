@@ -22,6 +22,7 @@ from config.database import Base  # noqa: E402
 from config.settings import settings  # noqa: E402
 import expenses.models  # noqa: E402, F401  (loads the Expense table)
 import members.models  # noqa: E402, F401  (loads the Member table)
+import packages.models  # noqa: E402, F401  (loads the Package table)
 
 config.set_main_option("sqlalchemy.url", settings.database_url)
 target_metadata = Base.metadata

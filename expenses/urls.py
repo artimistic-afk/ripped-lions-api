@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from expenses import views
 
-router = APIRouter(prefix="/expenses", tags=["expenses"])
+router = APIRouter(prefix="/expenses", tags=["Expenses"])
 
 router.add_api_route("", views.list_expenses, methods=["GET"])
 router.add_api_route("", views.create_expense, methods=["POST"], status_code=201)

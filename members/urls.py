@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from members import views
 
-router = APIRouter(prefix="/members", tags=["members"])
+router = APIRouter(prefix="/members", tags=["Members"])
 
 router.add_api_route("", views.list_members, methods=["GET"])
 router.add_api_route("", views.create_member, methods=["POST"], status_code=201)

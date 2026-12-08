@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from packages import views
 
-router = APIRouter(prefix="/packages", tags=["packages"])
+router = APIRouter(prefix="/packages", tags=["Packages"])
 
 router.add_api_route("", views.list_packages, methods=["GET"])
 router.add_api_route("", views.create_package, methods=["POST"], status_code=201)

@@ -5,7 +5,12 @@ from config.database import database_is_up
 from config.settings import settings
 from config.urls import api_router
 
-app = FastAPI(title=settings.app_name, version="0.1.0")
+tags_metadata = [
+    {"name": "Members", "description": "Add, find, edit and deactivate gym members."},
+    {"name": "Packages", "description": "Membership plans: Standard and Premium."},
+    {"name": "Expenses", "description": "Monthly costs: rent, electricity, salaries."},
+]
+app = FastAPI(title=settings.app_name, version="0.1.0", openapi_tags=tags_metadata)
 app.include_router(api_router)
 
 

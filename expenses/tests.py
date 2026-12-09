@@ -34,3 +34,7 @@ def test_delete_expense(client):
     client.post("/api/v1/expenses", json=RENT)
     assert client.delete("/api/v1/expenses/1").status_code == 204
     assert client.get("/api/v1/expenses/1").status_code == 404
+
+def test_list_expenses_rejects_bad_month(client):
+    response = client.get("/api/v1/expenses", params={"month": "Oct"})
+    assert response.status_code == 422

@@ -2,9 +2,9 @@ from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+from config.validators import MONTH_PATTERN
 
 Category = Literal["Rent", "Electricity", "Salary", "Other"]
-MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
 
 
 class ExpenseCreate(BaseModel):

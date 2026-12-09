@@ -1,6 +1,7 @@
 from fastapi import HTTPException
 
 from config.database import DbSession
+from config.validators import MonthQuery
 from expenses import services
 from expenses.models import Expense
 from expenses.serializers import ExpenseCreate, ExpenseOut, ExpenseUpdate
@@ -14,7 +15,7 @@ def find_or_404(db: DbSession, expense_id: int) -> Expense:
     return expense
 
 
-def list_expenses(db: DbSession, month: str | None = None) -> list[ExpenseOut]:
+def list_expenses(db: DbSession, month: MonthQuery = None) -> list[ExpenseOut]:
     """GET /api/v1/expenses?month=2026-11: list expenses (optionally one month)."""
     return services.list_expenses(db, month)
 

@@ -25,6 +25,7 @@ import members.models  # noqa: E402, F401  (loads the Member table)
 import packages.models  # noqa: E402, F401  (loads the Package table)
 import supplements.models  # noqa: E402, F401  (loads the supplement tables)
 import payments.models  # noqa: E402, F401  (loads the Payment table)
+import users.models  # noqa: F401
 
 config.set_main_option("sqlalchemy.url", settings.database_url)
 target_metadata = Base.metadata

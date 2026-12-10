@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field
 
 class Settings(BaseSettings):
     """All the app's settings, read from the.env file"""
@@ -9,6 +10,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "llama-3.3-70b-versatile"
     ai_database_url: str = ""
+    secret_key: str = Field(min_length=32)  # no default: must be in .env
+    token_minutes: int = 480
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 settings = Settings()

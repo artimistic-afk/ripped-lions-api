@@ -30,7 +30,7 @@ def create_member(db: Session, data: MemberCreate) -> Member:
         name=clean_name(data.name),
         gender=data.gender,
         phone=data.phone,
-        joined_on=date.today(),
+        joined_on=data.joined_on or date.today(),
     )
     db.add(member)
     db.commit()

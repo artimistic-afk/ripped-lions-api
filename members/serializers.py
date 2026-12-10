@@ -9,6 +9,7 @@ class MemberCreate(BaseModel):
     name: str = Field(min_length=2, max_length=100)
     gender: Literal["Male", "Female"]
     phone: str | None = Field(default=None, pattern=r"^03\d{2}-?\d{7}$")
+    joined_on: date | None = None
 
 
 

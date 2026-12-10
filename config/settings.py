@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     reg_fee: int = 2000
     groq_api_key: str = ""
     groq_model: str = "llama-3.3-70b-versatile"
+    ai_database_url: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 settings = Settings()

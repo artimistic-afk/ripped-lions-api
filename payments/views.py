@@ -36,6 +36,9 @@ def record_payment(data: PaymentCreate, db: DbSession) -> PaymentOut:
         raise HTTPException(status_code=400, detail="This package is not offered")
     return services.create_payment(db, member, package, data)
 
+def next_receipt(db: DbSession) -> dict:
+    """GET /api/v1/payments/next-receipt: a suggested number for a new receipt."""
+    return {"receipt_no": services.next_receipt_no(db)}
 
 def list_payments(
     db: DbSession, month: MonthQuery = None, member_id: str | None = None

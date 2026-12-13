@@ -6,6 +6,7 @@ from fastapi import Query
 from config.database import DbSession
 from config.validators import MonthQuery
 from reports import services
+from reports.stats import stats as build_stats
 
 
 def this_month() -> str:
@@ -36,3 +37,10 @@ def yearly(db: DbSession, year: Annotated[int, Query(ge=2020, le=2100)]) -> dict
 def due(db: DbSession, days: Annotated[int, Query(ge=1, le=365)] = 7) -> dict:
     """GET /api/v1/reports/due?days=7: who expired recently and hasn't renewed."""
     return services.due_members(db, days)
+
+
+def stats(
+    db: DbSession, year: Annotated[int | None, Query(ge=2020, le=2100)] = None
+) -> dict:
+    """GET /api/v1/reports/stats?year=2026: everything for the Stats page."""
+    return build_stats(db, year or date.today().year)

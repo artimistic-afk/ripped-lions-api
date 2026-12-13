@@ -76,3 +76,12 @@ def test_payment_reactivates_member(client):
     client.delete("/api/v1/members/M-101")
     client.post(PAYMENTS, json=receipt(1001))
     assert client.get("/api/v1/members/M-101").json()["is_active"] is True
+
+
+
+
+def test_next_receipt_is_highest_plus_one(client):
+    setup_member_and_package(client)
+    assert client.get(f"{PAYMENTS}/next-receipt").json() == {"receipt_no": 1}
+    client.post(PAYMENTS, json=receipt(1043))
+    assert client.get(f"{PAYMENTS}/next-receipt").json() == {"receipt_no": 1044}

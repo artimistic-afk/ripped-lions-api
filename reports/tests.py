@@ -88,3 +88,45 @@ def test_yearly_has_twelve_months(client):
     assert len(year["months"]) == 12
     assert year["months"][2]["income"] == 3500
     assert year["total_income"] == 3500
+
+
+
+def test_stats_counts_members_and_packages(client):
+    package = client.post(
+        "/api/v1/packages",
+        json={"name": "Standard Monthly", "days": 30, "default_fee": 3000},
+    ).json()
+    people = [("Ali Khan", "Male"), ("Sana Tariq", "Female"), ("Bilal Ahmed", "Male")]
+    for name, gender in people:
+        member = client.post(
+            "/api/v1/members", json={"name": name, "gender": gender}
+        ).json()
+    client.post(
+        "/api/v1/payments",
+        json={"receipt_no": 1, "member_id": member["id"], "package_id": package["id"]},
+    )
+    response = client.get(f"/api/v1/reports/stats?year={date.today().year}")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["members"]["gender_totals"] == {"Male": 2, "Female": 1}
+    assert data["packages"][0]["receipts"] == 1
+    assert data["top"]["most_regular"][0]["name"] == "Bilal Ahmed"
+
+
+
+
+def test_stats_supplements_per_product(client):
+    product = client.post(
+        "/api/v1/supplements/products",
+        json={"name": "Creatine", "price_per_scoop": 250},
+    ).json()
+    for scoops in (2, 3):
+        client.post(
+            "/api/v1/supplements/sales",
+            json={"product_id": product["id"], "scoops": scoops},
+        )
+    response = client.get(f"/api/v1/reports/stats?year={date.today().year}")
+    supplements = response.json()["supplements"]
+    assert supplements["total_scoops"] == 5
+    assert supplements["total_income"] == 1250
+    assert supplements["products"][0]["sales"] == 2

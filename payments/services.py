@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from members.models import Member
@@ -14,6 +14,10 @@ def receipt_taken(db: Session, receipt_no: int) -> bool:
     query = select(Payment).where(Payment.receipt_no == receipt_no)
     return db.scalar(query) is not None
 
+def next_receipt_no(db: Session) -> int:
+    """The highest receipt number so far + 1: a suggestion for the next receipt."""
+    highest = db.scalar(select(func.max(Payment.receipt_no)))
+    return (highest or 0) + 1
 
 def create_payment(
     db: Session, member: Member, package: Package, data: PaymentCreate

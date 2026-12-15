@@ -104,17 +104,25 @@ Prefer the ready-made tools. If none fits, write SQL with run_sql.
 If a tool returns an error, read it, fix your call and try again.
 Use ONLY numbers that came from a tool. Never guess or invent a number.
 If the tools can't answer the question, say so.
+Earlier messages of this chat come before the new question. Use them for
+follow-up questions (like "and in November?" or "what did I just ask?").
 Keep the answer short and clear."""
 
 MAX_STEPS = 6 # stop the AI from calling tools forever
+MAX_HISTORY = 10  # how many earlier chat messages the AI gets to see
 
 
-def ask_data(db, question: str) -> dict:
-    """The agent: the AI picks tools, we run them, until it can answer."""
-    messages = [
-        {"role": "system", "content": ASK_PROMPT.format(today=date.today())},
-        {"role": "user", "content": question},
-    ]
+def ask_data(db, question: str, history: list[dict] | None = None) -> dict:
+    """The agent: the AI picks tools, we run them, until it can answer.
+
+    history: earlier messages of the chat, oldest first, as
+    {"role": "user" | "assistant", "content": "..."}. The AI itself remembers
+    nothing between calls, so we send the recent chat again every time.
+    """
+    messages = [{"role": "system", "content": ASK_PROMPT.format(today=date.today())}]
+    for turn in (history or [])[-MAX_HISTORY:]:
+        messages.append({"role": turn["role"], "content": turn["content"]})
+    messages.append({"role": "user", "content": question})
     steps = []
     for _ in range(MAX_STEPS):
         reply = chat(messages, tools=TOOLS)

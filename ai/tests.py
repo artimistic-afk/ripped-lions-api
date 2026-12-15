@@ -87,3 +87,36 @@ def test_ask_runs_the_tool_the_ai_picks(client, monkeypatch):
     assert body["steps"] == [
         {"tool": "get_month_income", "arguments": {"month": "2026-11"}}
     ]
+
+
+def test_ask_sends_the_chat_history_to_the_ai(client, monkeypatch):
+    from types import SimpleNamespace
+
+    seen = []
+
+    def fake_chat(messages, tools=None):
+        seen.extend(messages)
+        return SimpleNamespace(content="You asked about October.", tool_calls=None)
+
+    monkeypatch.setattr(services, "chat", fake_chat)
+    history = [
+        {"role": "user", "content": "How much did we earn in October?"},
+        {"role": "assistant", "content": "PKR 338,900."},
+    ]
+    response = client.post(
+        "/api/v1/ai/ask",
+        json={"question": "What did I just ask?", "history": history},
+    )
+    assert response.status_code == 200
+    # system prompt, then the history in order, then the new question
+    assert [m["role"] for m in seen] == ["system", "user", "assistant", "user"]
+    assert seen[1]["content"] == "How much did we earn in October?"
+    assert seen[3]["content"] == "What did I just ask?"
+
+
+def test_ask_rejects_a_bad_history_role(client):
+    response = client.post(
+        "/api/v1/ai/ask",
+        json={"question": "Hello there", "history": [{"role": "system", "content": "x"}]},
+    )
+    assert response.status_code == 422

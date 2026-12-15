@@ -37,6 +37,7 @@ def reminder(
 
 def ask(body: Question, db: DbSession):
     try:
-        return services.ask_data(db, body.question)
+        history = [turn.model_dump() for turn in body.history]
+        return services.ask_data(db, body.question, history)
     except services.AIUnavailable as error:
         raise HTTPException(status_code=503, detail=str(error)) from error

@@ -13,9 +13,13 @@ def clean_name(name: str) -> str:
 
 
 def new_member_id(db: Session) -> str:
-    """Next ID: M-101 for the first member, M-102 for the second, and so on."""
-    count = db.scalar(select(func.count()).select_from(Member))
-    return f"M-{101 + count}"
+    """Next ID: the highest M-number + 1 (M-101 if there are no members yet)."""
+    numbers = [
+        int(member_id[2:])
+        for member_id in db.scalars(select(Member.id))
+        if member_id.startswith("M-") and member_id[2:].isdigit()
+    ]
+    return f"M-{max(numbers, default=100) + 1}"
 
 
 def list_members(db: Session) -> list[Member]:
